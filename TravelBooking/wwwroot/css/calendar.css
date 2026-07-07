@@ -1,0 +1,238 @@
+﻿
+/* =========================
+   GRID
+========================= */
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+    width: 100%;
+}
+
+/* =========================
+   MONTH CARD
+========================= */
+
+.month-card {
+    display: flex;
+    flex-direction: column;
+    height: 258px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .94);
+}
+
+/* =========================
+   MONTH HEADER
+========================= */
+
+.month-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px 12px;
+}
+
+.month-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--tb-text);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+}
+
+.month-icon {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #21324d;
+    border-radius: 4px;
+    color: transparent;
+    position: relative;
+}
+
+.month-icon::before,
+.month-icon::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    width: 2px;
+    height: 6px;
+    border-radius: 999px;
+    background: #21324d;
+}
+
+.month-icon::before {
+    left: 4px;
+}
+
+.month-icon::after {
+    right: 4px;
+}
+
+.month-add-button {
+    min-width: 76px;
+}
+
+/* =========================
+   MONTH CONTENT
+========================= */
+
+.month-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 3px 20px 14px;
+    scrollbar-width: thin;
+    scrollbar-color: #c9ced8 transparent;
+}
+
+.month-content::-webkit-scrollbar {
+    width: 7px;
+}
+
+.month-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.month-content::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #c9ced8;
+}
+
+/* =========================
+   EMPTY STATE
+========================= */
+
+.empty-month {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: var(--tb-text-muted);
+    font-size: 16px;
+}
+
+.empty-icon {
+    width: 66px;
+    height: 58px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    border: 4px solid #dfe5ef;
+    border-radius: 8px;
+    color: transparent;
+    position: relative;
+}
+
+.empty-icon::before,
+.empty-icon::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    width: 4px;
+    height: 14px;
+    border-radius: 999px;
+    background: #dfe5ef;
+}
+
+.empty-icon::before {
+    left: 15px;
+}
+
+.empty-icon::after {
+    right: 15px;
+}
+
+/* =========================
+   TOUR CARD
+========================= */
+
+.tour-card {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--tb-text);
+    border-bottom: 1px solid #e7ebf2;
+    border-radius: 0;
+    padding: 7px 0;
+    min-height: 52px;
+    transition: .15s;
+}
+
+    .tour-card:hover {
+        background: rgba(36, 89, 199, .05);
+        color: var(--tb-text);
+    }
+
+.tour-date {
+    width: 48px;
+    min-width: 48px;
+    height: 46px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: #eef3ff;
+    color: var(--tb-primary);
+    text-align: center;
+}
+
+.day {
+    display: block;
+    font-size: 16px;
+    line-height: 1;
+    font-weight: 800;
+}
+
+.month {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--tb-primary);
+}
+
+.tour-info {
+    flex: 1;
+    padding-left: 14px;
+}
+
+.tour-name {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.tour-arrow {
+    color: #8792a5;
+    font-size: 28px;
+    line-height: 1;
+}
+
+@media (max-width: 1200px) {
+    .calendar-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .calendar-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 620px) {
+    .calendar-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .month-card {
+        height: auto;
+        min-height: 230px;
+    }
+}

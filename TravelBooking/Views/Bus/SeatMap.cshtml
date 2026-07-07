@@ -1,0 +1,282 @@
+@model TravelBooking.Application.ViewModels.Bus.BusSeatMapViewModel
+
+@{
+    ViewData["Title"] = "Схема автобуса";
+    var seatRows = new List<List<TravelBooking.Application.ViewModels.Bus.SeatViewModel>>();
+    var rearSeatCount = Model.Seats.Count % 4 == 1 && Model.Seats.Count > 5 ? 5 : 0;
+    var regularSeatCount = rearSeatCount == 5 ? Model.Seats.Count - rearSeatCount : Model.Seats.Count;
+
+    for (var i = 0; i < regularSeatCount; i += 4)
+    {
+        seatRows.Add(Model.Seats.Skip(i).Take(4).Reverse().ToList());
+    }
+
+    if (rearSeatCount == 5)
+    {
+        seatRows.Add(Model.Seats.Skip(regularSeatCount).Take(5).Reverse().ToList());
+    }
+}
+
+<div class="tb-page bus-map-page">
+    <div class="tour-editor-shell bus-map-shell">
+        <a class="tour-back-link" asp-controller="Tours" asp-action="Details" asp-route-id="@Model.TourId">
+            <span>←</span>
+            К туру
+        </a>
+
+        <div class="bus-map-header tb-card">
+            <div>
+                <div class="tour-details-date">@Model.TourDate.ToString("dd.MM.yyyy") · @Model.TourName</div>
+                <h1 class="tour-details-title">@Model.BusName</h1>
+                <div class="bus-map-meta">
+                    <span>@Model.BusTypeName</span>
+                    <span>@Model.SeatCount мест</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.CarrierName))
+                    {
+                        <span>Перевозчик: @Model.CarrierName</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.DriverName))
+                    {
+                        <span>Водитель: @Model.DriverName</span>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <p class="bus-map-notes">@Model.Notes</p>
+                }
+            </div>
+        </div>
+
+        @if (TempData["BookingError"] != null)
+        {
+            <div class="tb-inline-error">@TempData["BookingError"]</div>
+        }
+
+        @if (TempData["BusEditError"] != null)
+        {
+            <div class="tb-inline-error">@TempData["BusEditError"]</div>
+        }
+
+        @if (TempData["BusEditSuccess"] != null)
+        {
+            <div class="tb-inline-success">@TempData["BusEditSuccess"]</div>
+        }
+
+        <section class="tb-card bus-layout-card">
+            <div class="bus-layout-title">
+                <div>
+                    <h2>Схема рассадки</h2>
+                    <p>Нумерация идет справа налево, сверху вниз. Нажмите на свободное место для бронирования.</p>
+                </div>
+                <div class="bus-seat-legend">
+                    <span><i class="legend-seat free"></i> Свободно</span>
+                    <span><i class="legend-seat booked"></i> Занято</span>
+                </div>
+            </div>
+
+            <div class="bus-shell bus-shell--coach">
+                <div class="bus-front">
+                    <div class="bus-front-light bus-front-light--left"></div>
+                    <div class="bus-front-light bus-front-light--right"></div>
+                    <div class="bus-roof-window"></div>
+                    <button type="button" class="bus-edit-button" id="openBusEditDialog">Редактировать</button>
+                    <div class="bus-front-number">1</div>
+                </div>
+
+                <div class="bus-driver-zone">
+                    <div class="bus-steering-wheel"></div>
+                    <div class="bus-front-service-seats">
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+
+                <div class="bus-seats">
+                    @for (var rowIndex = 0; rowIndex < seatRows.Count; rowIndex++)
+                    {
+                        var row = seatRows[rowIndex];
+                        var isRearRow = row.Count == 5;
+                        var showEntrance = rowIndex == 5 && !isRearRow;
+
+                        if (showEntrance)
+                        {
+                            <div class="bus-entrance-row">
+                                <div></div>
+                                <div class="bus-entrance">ВХОД</div>
+                            </div>
+                        }
+
+                        <div class="bus-seat-row @(isRearRow ? "bus-seat-row--rear" : "")">
+                            @foreach (var seat in row)
+                            {
+                                if (seat.IsBooked)
+                                {
+                                    <button type="button" class="bus-seat is-booked" title="@seat.TouristName" disabled>
+                                        <span>@seat.Number</span>
+                                        <small>@seat.TouristName</small>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="bus-seat is-free" data-seat="@seat.Number">
+                                        <span>@seat.Number</span>
+                                    </button>
+                                }
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<dialog id="bookingDialog" class="booking-dialog">
+    <form asp-controller="Booking" asp-action="BookPassenger" method="post" class="booking-dialog-card">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="TourBusId" value="@Model.TourBusId" />
+        <input type="hidden" name="SeatNumber" id="bookingSeatNumber" />
+
+        <div class="booking-dialog-header">
+            <div>
+                <h2>Бронирование места <span id="bookingSeatTitle"></span></h2>
+                <p>Заполните данные пассажира.</p>
+            </div>
+            <button type="button" class="booking-dialog-close" id="closeBookingDialog">×</button>
+        </div>
+
+        <label class="tb-field">
+            <span>ФИО пассажира</span>
+            <input name="FullName" class="tb-input tour-input" maxlength="200" required placeholder="Иванов Иван Иванович" />
+        </label>
+
+        <label class="tb-field">
+            <span>Телефон</span>
+            <input name="Phone" class="tb-input tour-input" maxlength="30" placeholder="+7..." />
+        </label>
+
+        <label class="tb-field">
+            <span>Организация</span>
+            <input name="OrganizationName" class="tb-input tour-input" maxlength="200" placeholder="Если пусто: Частные туристы" />
+        </label>
+
+        <label class="tb-field">
+            <span>Комментарий</span>
+            <textarea name="Comment" class="tb-input tour-textarea" maxlength="1000" placeholder="Пожелания или примечание"></textarea>
+        </label>
+
+        <div class="tour-form-actions">
+            <button type="button" class="tb-button tb-button--outline" id="cancelBookingDialog">Отмена</button>
+            <button type="submit" class="tb-button tb-button--primary">Забронировать</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="busEditDialog" class="booking-dialog bus-edit-dialog">
+    <form asp-controller="Bus" asp-action="Edit" method="post" class="booking-dialog-card bus-edit-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="TourBusId" value="@Model.TourBusId" />
+
+        <div class="booking-dialog-header">
+            <div>
+                <h2>Автобус № @Model.BusName</h2>
+                <p>Измените параметры автобуса. Тип автобуса и количество мест не меняются.</p>
+            </div>
+            <button type="button" class="booking-dialog-close" id="closeBusEditDialog">×</button>
+        </div>
+
+        <label class="tb-field">
+            <span>Номер автобуса</span>
+            <input name="RegistrationNumber" value="@Model.EditBus.RegistrationNumber" class="tb-input tour-input" maxlength="20" required />
+        </label>
+
+        <label class="tb-field">
+            <span>Тип автобуса</span>
+            <input value="@Model.EditBus.BusTypeName" class="tb-input tour-input" disabled />
+        </label>
+
+        <label class="tb-field">
+            <span>Число мест</span>
+            <input value="@Model.EditBus.SeatCount мест" class="tb-input tour-input" disabled />
+        </label>
+
+        <label class="tb-field">
+            <span>Компания-перевозчик</span>
+            <input name="CarrierName" value="@Model.EditBus.CarrierName" class="tb-input tour-input" maxlength="200" />
+        </label>
+
+        <label class="tb-field">
+            <span>ФИО 1 водителя</span>
+            <input name="DriverName" value="@Model.EditBus.DriverName" class="tb-input tour-input" maxlength="150" />
+        </label>
+
+        <label class="tb-field">
+            <span>Телефон 1 водителя</span>
+            <input name="DriverPhone" value="@Model.EditBus.DriverPhone" class="tb-input tour-input" maxlength="30" />
+        </label>
+
+        <label class="tb-field">
+            <span>ФИО 2 водителя</span>
+            <input name="SecondDriverName" value="@Model.EditBus.SecondDriverName" class="tb-input tour-input" maxlength="150" />
+        </label>
+
+        <label class="tb-field">
+            <span>Телефон 2 водителя</span>
+            <input name="SecondDriverPhone" value="@Model.EditBus.SecondDriverPhone" class="tb-input tour-input" maxlength="30" />
+        </label>
+
+        <label class="tb-field">
+            <span>ФИО 1 сопровождающего</span>
+            <input name="GuideName" value="@Model.EditBus.GuideName" class="tb-input tour-input" maxlength="150" />
+        </label>
+
+        <label class="tb-field">
+            <span>Телефон 1 сопровождающего</span>
+            <input name="GuidePhone" value="@Model.EditBus.GuidePhone" class="tb-input tour-input" maxlength="30" />
+        </label>
+
+        <label class="tb-field">
+            <span>ФИО 2 сопровождающего</span>
+            <input name="SecondGuideName" value="@Model.EditBus.SecondGuideName" class="tb-input tour-input" maxlength="150" />
+        </label>
+
+        <label class="tb-field">
+            <span>Телефон 2 сопровождающего</span>
+            <input name="SecondGuidePhone" value="@Model.EditBus.SecondGuidePhone" class="tb-input tour-input" maxlength="30" />
+        </label>
+
+        <label class="tb-field bus-edit-notes">
+            <span>Комментарий</span>
+            <textarea name="Notes" class="tb-input tour-textarea" maxlength="1000">@Model.EditBus.Notes</textarea>
+        </label>
+
+        <div class="tour-form-actions bus-edit-actions">
+            <button type="button" class="tb-button tb-button--outline" id="cancelBusEditDialog">Закрыть</button>
+            <button type="submit" class="tb-button tb-button--primary">Сохранить</button>
+        </div>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script>
+        const bookingDialog = document.getElementById('bookingDialog');
+        const seatInput = document.getElementById('bookingSeatNumber');
+        const seatTitle = document.getElementById('bookingSeatTitle');
+        const busEditDialog = document.getElementById('busEditDialog');
+
+        document.querySelectorAll('.bus-seat.is-free').forEach((seat) => {
+            seat.addEventListener('click', () => {
+                const seatNumber = seat.dataset.seat;
+                seatInput.value = seatNumber;
+                seatTitle.textContent = `№${seatNumber}`;
+                bookingDialog.showModal();
+            });
+        });
+
+        document.getElementById('closeBookingDialog').addEventListener('click', () => bookingDialog.close());
+        document.getElementById('cancelBookingDialog').addEventListener('click', () => bookingDialog.close());
+        document.getElementById('openBusEditDialog').addEventListener('click', () => busEditDialog.showModal());
+        document.getElementById('closeBusEditDialog').addEventListener('click', () => busEditDialog.close());
+        document.getElementById('cancelBusEditDialog').addEventListener('click', () => busEditDialog.close());
+    </script>
+}

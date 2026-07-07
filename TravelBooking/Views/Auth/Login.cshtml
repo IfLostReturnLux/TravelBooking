@@ -1,0 +1,67 @@
+﻿@model TravelBooking.ViewModels.Auth.LoginViewModel
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Вход";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вход - Travel Booking</title>
+    <link rel="stylesheet" href="~/css/theme.css" />
+    <link rel="stylesheet" href="~/css/components.css" />
+    <link rel="stylesheet" href="~/css/pages.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <main class="tb-login-page">
+        <section class="tb-login-card">
+            <div class="tb-login-brand">
+                <div class="tb-login-mark">▣</div>
+                <div>
+                    <div class="tb-login-logo">Travel Booking</div>
+                    <div class="tb-login-subtitle">Система бронирования туристических автобусов</div>
+                </div>
+            </div>
+
+            <div class="tb-login-heading">
+                <h1>Вход в систему</h1>
+                <p>Введите данные учетной записи, чтобы перейти к календарю бронирования.</p>
+            </div>
+
+            <form asp-controller="Auth" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" class="tb-login-form">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="tb-login-error"></div>
+
+                <label class="tb-field">
+                    <span>Email</span>
+                    <input asp-for="Email" class="tb-input" autocomplete="username" placeholder="admin@local" />
+                    <span asp-validation-for="Email" class="tb-field-error"></span>
+                </label>
+
+                <label class="tb-field">
+                    <span>Пароль</span>
+                    <input asp-for="Password" class="tb-input" autocomplete="current-password" placeholder="Введите пароль" />
+                    <span asp-validation-for="Password" class="tb-field-error"></span>
+                </label>
+
+                <label class="tb-login-remember">
+                    <input asp-for="RememberMe" />
+                    <span>Запомнить меня</span>
+                </label>
+
+                <button type="submit" class="tb-button tb-button--primary tb-login-submit">Войти</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

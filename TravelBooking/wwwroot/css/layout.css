@@ -1,0 +1,236 @@
+﻿
+/* ======================
+   APP SHELL
+====================== */
+
+.tb-app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* HEADER BAR */
+.tb-header-bar {
+    height: 70px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 32px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--tb-header), var(--tb-header-soft));
+    box-shadow: 0 12px 30px rgba(17, 24, 39, .18);
+}
+
+.tb-header-left,
+.tb-header-right {
+    display: flex;
+    align-items: center;
+}
+
+.tb-header-left {
+    gap: 14px;
+}
+
+.tb-header-right {
+    gap: 16px;
+}
+
+.tb-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 2px solid rgba(255, 255, 255, .92);
+    border-radius: 8px;
+    color: transparent;
+    position: relative;
+}
+
+.tb-brand-mark::before,
+.tb-brand-mark::after {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.tb-brand-mark::before {
+    left: 5px;
+}
+
+.tb-brand-mark::after {
+    right: 5px;
+}
+
+.tb-logo {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+.tb-header-subtitle {
+    margin-left: 18px;
+    color: rgba(255, 255, 255, .82);
+    font-size: 15px;
+}
+
+.tb-notification {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tb-notification-icon {
+    width: 19px;
+    height: 22px;
+    border: 2px solid rgba(255, 255, 255, .9);
+    border-radius: 10px 10px 6px 6px;
+    color: transparent;
+}
+
+.tb-notification-count {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #356bd9;
+    color: #fff;
+    font-size: 11px;
+    line-height: 17px;
+    text-align: center;
+}
+
+.tb-user-divider {
+    width: 1px;
+    height: 36px;
+    background: rgba(255, 255, 255, .13);
+}
+
+.tb-user-avatar {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .18);
+    color: #fff;
+    font-size: 18px;
+}
+
+.tb-user-name {
+    display: block;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.tb-user-role {
+    display: block;
+    color: rgba(255, 255, 255, .64);
+    font-size: 13px;
+}
+
+.tb-user-chevron {
+    color: rgba(255, 255, 255, .86);
+}
+
+.tb-user-menu {
+    position: relative;
+}
+
+.tb-user-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.tb-user-summary::-webkit-details-marker {
+    display: none;
+}
+
+.tb-user-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 20;
+    min-width: 180px;
+    padding: 8px;
+    border: 1px solid var(--tb-border);
+    border-radius: var(--tb-radius-md);
+    background: #fff;
+    box-shadow: 0 16px 36px rgba(17, 24, 39, .16);
+}
+
+.tb-logout-button {
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: var(--tb-radius-sm);
+    background: transparent;
+    color: var(--tb-text);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tb-logout-button:hover {
+    background: rgba(36, 89, 199, .08);
+    color: var(--tb-primary);
+}
+
+/* BODY WRAPPER */
+.tb-body {
+    flex: 1;
+    display: flex;
+}
+
+/* ======================
+   SIDEBAR (LAYOUT LEVEL)
+====================== */
+
+.tb-sidebar {
+    width: 240px;
+    border-right: 1px solid var(--tb-border);
+    background: var(--tb-surface);
+}
+
+/* ======================
+   MAIN CONTENT AREA
+====================== */
+
+.tb-content {
+    flex: 1;
+    background: var(--tb-bg);
+    overflow: auto;
+    width: 100%;
+}
+
+@media (max-width: 900px) {
+    .tb-header-bar {
+        height: auto;
+        min-height: 70px;
+        padding: 16px 20px;
+        align-items: flex-start;
+        gap: 14px;
+        flex-direction: column;
+    }
+
+    .tb-header-subtitle,
+    .tb-user-role,
+    .tb-user-chevron,
+    .tb-user-divider {
+        display: none;
+    }
+}

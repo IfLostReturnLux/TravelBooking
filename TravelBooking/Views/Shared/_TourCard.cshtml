@@ -1,0 +1,22 @@
+﻿@model TravelBooking.Application.ViewModels.Calendar.TourItemViewModel
+
+@{
+    var monthName = Model.Date
+        .ToString("MMM", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"))
+        .TrimEnd('.');
+}
+
+<a href="/Tours/Details/@Model.TourId" class="tour-card">
+
+    <div class="tour-date">
+        <span class="day">@Model.Date.Day.ToString("00")</span>
+        <span class="month">@monthName</span>
+    </div>
+
+    <div class="tour-info">
+        <div class="tour-name">@Model.Name</div>
+    </div>
+
+    <div class="tour-arrow">→</div>
+
+</a>

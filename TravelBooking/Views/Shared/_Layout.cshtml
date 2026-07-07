@@ -1,0 +1,90 @@
+﻿@inject Microsoft.AspNetCore.Identity.UserManager<TravelBooking.Identity.ApplicationUser> UserManager
+
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var currentUser = isAuthenticated ? await UserManager.GetUserAsync(User) : null;
+    var userName = !string.IsNullOrWhiteSpace(currentUser?.DisplayName)
+        ? currentUser.DisplayName
+        : User.Identity?.Name ?? "Пользователь";
+    IReadOnlyCollection<string> userRoles = currentUser == null
+        ? Array.Empty<string>()
+        : (await UserManager.GetRolesAsync(currentUser)).ToArray();
+    var roleLabel = "Пользователь";
+
+    if (userRoles.Contains("Admin") || userRoles.Contains(TravelBooking.Identity.Roles.Administrator))
+        roleLabel = "Администратор";
+    else if (userRoles.Contains(TravelBooking.Identity.Roles.Dispatcher))
+        roleLabel = "Диспетчер";
+    else if (userRoles.Contains(TravelBooking.Identity.Roles.Partner))
+        roleLabel = "Партнер";
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Система бронирования туров</title>
+
+    <link rel="stylesheet" href="~/css/theme.css" />
+    <link rel="stylesheet" href="~/css/components.css" />
+    <link rel="stylesheet" href="~/css/layout.css" />
+    <link rel="stylesheet" href="~/css/calendar.css" />
+    <link rel="stylesheet" href="~/css/pages.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+
+<body>
+
+    <div class="tb-app">
+
+        <header class="tb-header-bar">
+
+            <div class="tb-header-left">
+                <div class="tb-brand-mark">▣</div>
+                <div class="tb-logo">Travel Booking</div>
+                <div class="tb-header-subtitle">Система бронирования туристических автобусов</div>
+            </div>
+
+            @if (isAuthenticated)
+            {
+                <div class="tb-header-right">
+                    <div class="tb-notification">
+                        <span class="tb-notification-icon">!</span>
+                        <span class="tb-notification-count">2</span>
+                    </div>
+                    <div class="tb-user-divider"></div>
+                    <details class="tb-user-menu">
+                        <summary class="tb-user-summary">
+                            <span class="tb-user-avatar">●</span>
+                            <span class="tb-user">
+                                <span class="tb-user-name">@userName</span>
+                                <span class="tb-user-role">@roleLabel</span>
+                            </span>
+                            <span class="tb-user-chevron">⌄</span>
+                        </summary>
+
+                        <div class="tb-user-dropdown">
+                            <form asp-controller="Auth" asp-action="Logout" method="post">
+                                <button type="submit" class="tb-logout-button">Выход</button>
+                            </form>
+                        </div>
+                    </details>
+                </div>
+            }
+
+        </header>
+
+        <main class="tb-content">
+            @RenderBody()
+        </main>
+
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

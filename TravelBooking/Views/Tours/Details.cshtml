@@ -1,0 +1,177 @@
+@model TravelBooking.Application.ViewModels.Tour.TourDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="tb-page tour-details-page">
+    <div class="tour-editor-shell">
+        <a class="tour-back-link" asp-controller="Calendar" asp-action="Index" asp-route-year="@Model.Date.Year">
+            <span>←</span>
+            К календарю
+        </a>
+
+        <div class="tour-details-header tb-card">
+            <div>
+                <div class="tour-details-date">@Model.Date.ToString("dd.MM.yyyy")</div>
+                <h1 class="tour-details-title">@Model.Name</h1>
+            </div>
+            <button class="tb-button tb-button--primary" type="button" onclick="document.getElementById('add-tour-bus').classList.toggle('tour-add-bus-card--hidden')">+ Добавить автобус</button>
+        </div>
+
+        <section id="add-tour-bus" class="tb-card tour-add-bus-card tour-add-bus-card--hidden">
+            <div class="tour-section-header">
+                <div>
+                    <h2>Добавить автобус</h2>
+                    <p>Выберите тип автобуса, укажите номер и параметры для этого тура.</p>
+                </div>
+            </div>
+
+            @if (TempData["TourBusError"] != null)
+            {
+                <div class="tb-inline-error">@TempData["TourBusError"]</div>
+            }
+
+            <form asp-controller="Tours" asp-action="AddBus" method="post" class="tour-add-bus-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="TourId" value="@Model.Id" />
+
+                <label class="tb-field">
+                    <span>Тип автобуса</span>
+                    <select name="BusTypeId" class="tb-input tour-input" required>
+                        <option value="">Выберите тип</option>
+                        @foreach (var busType in Model.AddBus.BusTypes)
+                        {
+                            <option value="@busType.Id">@busType.Name (@busType.SeatCount мест)</option>
+                        }
+                    </select>
+                </label>
+
+                <label class="tb-field">
+                    <span>Номер автобуса</span>
+                    <input name="RegistrationNumber" class="tb-input tour-input" maxlength="20" required placeholder="Например: А123ВС" />
+                </label>
+
+                <label class="tb-field">
+                    <span>Гаражный номер</span>
+                    <input name="GarageNumber" class="tb-input tour-input" maxlength="50" placeholder="Необязательно" />
+                </label>
+
+                <label class="tb-field">
+                    <span>Компания-перевозчик</span>
+                    <input name="CarrierName" class="tb-input tour-input" maxlength="200" placeholder="Название компании" />
+                </label>
+
+                <div class="tour-form-section">
+                    <h3>Водители</h3>
+                    <div class="tour-form-pair">
+                        <label class="tb-field">
+                            <span>ФИО 1 водителя</span>
+                            <input name="DriverName" class="tb-input tour-input" maxlength="150" placeholder="ФИО водителя" />
+                        </label>
+                        <label class="tb-field">
+                            <span>Телефон 1 водителя</span>
+                            <input name="DriverPhone" class="tb-input tour-input" maxlength="30" placeholder="+7..." />
+                        </label>
+                    </div>
+                    <div class="tour-form-pair">
+                        <label class="tb-field">
+                            <span>ФИО 2 водителя</span>
+                            <input name="SecondDriverName" class="tb-input tour-input" maxlength="150" placeholder="Необязательно" />
+                        </label>
+                        <label class="tb-field">
+                            <span>Телефон 2 водителя</span>
+                            <input name="SecondDriverPhone" class="tb-input tour-input" maxlength="30" placeholder="Необязательно" />
+                        </label>
+                    </div>
+                </div>
+
+                <div class="tour-form-section">
+                    <h3>Сопровождающие</h3>
+                    <div class="tour-form-pair">
+                        <label class="tb-field">
+                            <span>ФИО 1 сопровождающего</span>
+                            <input name="GuideName" class="tb-input tour-input" maxlength="150" placeholder="Необязательно" />
+                        </label>
+                        <label class="tb-field">
+                            <span>Телефон 1 сопровождающего</span>
+                            <input name="GuidePhone" class="tb-input tour-input" maxlength="30" placeholder="Необязательно" />
+                        </label>
+                    </div>
+                    <div class="tour-form-pair">
+                        <label class="tb-field">
+                            <span>ФИО 2 сопровождающего</span>
+                            <input name="SecondGuideName" class="tb-input tour-input" maxlength="150" placeholder="Необязательно" />
+                        </label>
+                        <label class="tb-field">
+                            <span>Телефон 2 сопровождающего</span>
+                            <input name="SecondGuidePhone" class="tb-input tour-input" maxlength="30" placeholder="Необязательно" />
+                        </label>
+                    </div>
+                </div>
+
+                <label class="tb-field tour-add-bus-notes">
+                    <span>Комментарий к автобусу</span>
+                    <textarea name="Notes" class="tb-input tour-textarea" maxlength="1000" placeholder="Особенности автобуса, посадки, водителя или маршрута"></textarea>
+                </label>
+
+                <div class="tour-form-actions tour-add-bus-actions">
+                    <button type="submit" class="tb-button tb-button--primary">Добавить автобус</button>
+                    <button type="button" class="tb-button" onclick="document.getElementById('add-tour-bus').classList.add('tour-add-bus-card--hidden')">Отмена</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="tour-buses" class="tb-card tour-buses-card">
+            <div class="tour-section-header">
+                <div>
+                    <h2>Автобусы тура</h2>
+                    <p>Откройте автобус, чтобы увидеть схему рассадки и забронировать места.</p>
+                </div>
+            </div>
+
+            @if (Model.Buses.Count == 0)
+            {
+                <div class="tour-empty-buses">
+                    <div class="tour-empty-icon">▦</div>
+                    <div>
+                        <h3>Автобусы пока не добавлены</h3>
+                        <p>Нажмите «+ Добавить автобус» вверху, чтобы добавить автобусы в тур.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="tour-bus-list">
+                    @foreach (var bus in Model.Buses)
+                    {
+                        <div class="tour-bus-row">
+                            <a class="tour-bus-info" asp-controller="Bus" asp-action="SeatMap" asp-route-tourBusId="@bus.TourBusId">
+                                <div>
+                                    <strong>@bus.BusName</strong>
+                                    <span>@bus.BusType</span>
+                                    @if (!string.IsNullOrWhiteSpace(bus.DriverName))
+                                    {
+                                        <span>Водитель: @bus.DriverName</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(bus.Notes))
+                                    {
+                                        <span>Комментарий: @bus.Notes</span>
+                                    }
+                                </div>
+                                <div>@bus.BookedSeats / @bus.SeatCount мест</div>
+                            </a>
+                            <form asp-controller="Tours" asp-action="RemoveBus" method="post" class="tour-bus-remove-form"
+                                  onsubmit="return confirm('Удалить автобус @bus.BusName из тура?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="tourBusId" value="@bus.TourBusId" />
+                                <input type="hidden" name="tourId" value="@Model.Id" />
+                                <button type="submit" class="tb-button tb-button--danger tb-button--sm">Удалить</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</div>

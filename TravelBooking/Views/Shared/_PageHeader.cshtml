@@ -1,0 +1,32 @@
+﻿@model TravelBooking.Application.ViewModels.Calendar.TourCalendarViewModel
+
+<div class="tb-page-header">
+
+    <div class="tb-page-heading">
+        <h1 class="tb-page-title">Календарь туров</h1>
+    </div>
+
+    <div class="tb-year-nav">
+
+        <a class="tb-button tb-button--outline"
+           href="@Url.Action("Index", new { year = Model.Year - 1 })">
+            ←
+        </a>
+
+        <div class="tb-year-value">
+            @Model.Year
+        </div>
+
+        <a class="tb-button tb-button--outline"
+           href="@Url.Action("Index", new { year = Model.Year + 1 })">
+            →
+        </a>
+
+    </div>
+
+    <a class="tb-button tb-button--primary tb-button--create" href="/Tours/Create?year=@Model.Year">
+        <span class="tb-button-plus">+</span>
+        Создать тур
+    </a>
+
+</div>

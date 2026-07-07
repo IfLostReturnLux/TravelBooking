@@ -1,0 +1,20 @@
+﻿@model TravelBooking.Application.ViewModels.Calendar.TourCalendarViewModel
+
+@{
+    ViewData["Title"] = "Календарь";
+}
+
+<div class="tb-page">
+
+    @await Html.PartialAsync("_PageHeader", Model)
+
+    <div class="calendar-grid">
+
+        @foreach (var month in Model.Months)
+        {
+            @await Html.PartialAsync("_MonthCard", month)
+        }
+
+    </div>
+
+</div>

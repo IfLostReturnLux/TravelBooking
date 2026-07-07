@@ -1,0 +1,60 @@
+@model TravelBooking.Application.ViewModels.Tour.TourCreateViewModel
+
+@{
+    ViewData["Title"] = "Создание тура";
+}
+
+<div class="tb-page tour-editor-page">
+    <div class="tour-editor-shell">
+        <a class="tour-back-link" asp-controller="Calendar" asp-action="Index" asp-route-year="@Model.Date.Year">
+            <span>←</span>
+            К календарю
+        </a>
+
+        <div class="tour-editor-header">
+            <div>
+                <h1 class="tb-page-title">Создать тур</h1>
+                <div class="tb-page-subtitle">Заполните основные параметры тура. Автобусы будут добавляться на следующем экране.</div>
+            </div>
+        </div>
+
+        <form asp-controller="Tours" asp-action="Create" method="post" class="tb-card tour-form-card">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="tb-login-error"></div>
+
+            <label class="tb-field">
+                <span>Название тура</span>
+                <input asp-for="Name" class="tb-input tour-input" placeholder="Например: Бахчисарай" autocomplete="off" />
+                <span asp-validation-for="Name" class="tb-field-error"></span>
+            </label>
+
+            <label class="tb-field">
+                <span>Дата тура</span>
+                <input type="date" asp-for="Date" value="@Model.Date.ToString("yyyy-MM-dd")" class="tb-input tour-input" />
+                <span asp-validation-for="Date" class="tb-field-error"></span>
+            </label>
+
+            <label class="tb-field">
+                <span>Статус</span>
+                <select asp-for="Status" class="tb-input tour-input" asp-items="Html.GetEnumSelectList<TravelBooking.Models.Enums.TourStatus>()"></select>
+                <span asp-validation-for="Status" class="tb-field-error"></span>
+            </label>
+
+            <label class="tb-field">
+                <span>Комментарий</span>
+                <textarea asp-for="Comment" class="tb-input tour-textarea" placeholder="Дополнительная информация для диспетчера"></textarea>
+                <span asp-validation-for="Comment" class="tb-field-error"></span>
+            </label>
+
+            <div class="tour-form-actions">
+                <a class="tb-button tb-button--outline" asp-controller="Calendar" asp-action="Index" asp-route-year="@Model.Date.Year">Отмена</a>
+                <button type="submit" class="tb-button tb-button--primary">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

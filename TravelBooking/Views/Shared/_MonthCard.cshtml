@@ -1,0 +1,38 @@
+﻿@model TravelBooking.Application.ViewModels.Calendar.MonthViewModel
+
+<div class="tb-card month-card">
+
+    <div class="month-header">
+
+        <div class="month-title">
+            <span class="month-icon">▣</span>
+            <span>@Model.MonthName</span>
+        </div>
+
+        <a class="tb-button tb-button--outline tb-button--sm month-add-button"
+           href="/Tours/Create?year=@Model.Year&month=@Model.MonthNumber">
+            <span>+</span> Тур
+        </a>
+
+    </div>
+
+    <div class="month-content">
+
+        @if (Model.Tours == null || Model.Tours.Count == 0)
+        {
+            <div class="empty-month">
+                <div class="empty-icon">▦</div>
+                <div>Нет туров</div>
+            </div>
+        }
+        else
+        {
+            @foreach (var tour in Model.Tours)
+            {
+                @await Html.PartialAsync("_TourCard", tour)
+            }
+        }
+
+    </div>
+
+</div>
